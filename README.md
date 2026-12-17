@@ -34,6 +34,14 @@ First-time setup:
 
 To update the site later: change `build.py`, run `python3 build.py`, and commit both `build.py` and the `out/` folder.
 
+## Testing changes before they go live
+`main` is the live site. Everything else is a test.
+
+1. **On your computer:** run `sh tools/preview.sh` and open http://localhost:8000. It rebuilds the site, checks every link and image, and serves the `out/` folder.
+2. **On a private test link:** push any branch other than `main`. Cloudflare Pages builds it as a *preview* at `<branch-name>.<project>.pages.dev` (slashes in the branch name become dashes). You'll find the link in Cloudflare under **Workers & Pages → your project → Deployments**. Previews aren't indexed by Google and don't touch the live site.
+3. **Automatic checks:** on every push, GitHub runs `.github/workflows/check-site.yml`. It fails if `out/` wasn't rebuilt after editing `build.py`, or if any link or image is broken.
+4. **Going live:** when the preview looks right and the check is green, merge the branch into `main`. Cloudflare publishes it within a minute or two.
+
 ## Before launch
 - Review the privacy notice and terms (both are marked as drafts).
 - Pay the ICO data protection fee.

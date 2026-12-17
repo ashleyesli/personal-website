@@ -1,0 +1,25 @@
+name: Check site
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild the site
+        run: python3 build.py
+      - name: Make sure out/ was rebuilt and committed
+        run: |
+          if [ -n "$(git status --porcelain -- out)" ]; then
+            echo "::error::out/ doesn't match build.py. Run python3 build.py and commit the out/ folder."
+            git status --short -- out
+            exit 1
+          fi
+      - name: Check links and images
+        run: python3 tools/check_site.py

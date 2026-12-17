@@ -22,6 +22,8 @@ CONFIG = {
     "prices": {"initial": "£165", "programme": "£495", "followup": "£85"},
 }
 YEAR = datetime.date.today().year
+# Change this date by hand whenever you edit the privacy notice or terms.
+POLICY_UPDATED = "8 December 2026"
 
 NAV = [("about.html", "About"), ("skin.html", "Skin"), ("gut.html", "Gut"),
        ("fertility.html", "Fertility"), ("work-with-me.html", "Work with me"),
@@ -490,7 +492,7 @@ write("privacy.html", "Privacy notice", "How Ashley Esli collects, uses and prot
 <p>You can ask to see, correct, delete or receive a copy of your information, or object to or restrict how I use it. To do this, contact me {reach}. If you're unhappy with how I've handled your information, you can complain to the Information Commissioner's Office at ico.org.uk.</p>
 <h2>Website</h2>
 <p>This website uses only essential technical cookies. If that changes, I'll update this notice and ask for your consent where needed.</p>
-<p class="muted">Last updated: {datetime.date.today().strftime('%-d %B %Y')}</p>
+<p class="muted">Last updated: {POLICY_UPDATED}</p>
 </div></div></section>
 """)
 write("terms.html", "Terms and cancellations", "Terms of service, cancellation policy and health disclaimer for consultations with Ashley Esli.", f"""
@@ -511,7 +513,7 @@ write("terms.html", "Terms and cancellations", "Terms of service, cancellation p
 <p>Everyone's body is different, so I can't guarantee specific results.</p>
 <h2>Supplements and products</h2>
 <p>Any supplement or product I suggest is optional. Some links may earn me a commission at no extra cost to you.</p>
-<p class="muted">Last updated: {datetime.date.today().strftime('%-d %B %Y')}</p>
+<p class="muted">Last updated: {POLICY_UPDATED}</p>
 </div></div></section>
 """)
 
