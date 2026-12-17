@@ -14,7 +14,7 @@ OUT = os.path.join(ROOT, "out")
 # Fill these in when you have them. Anything left as None is handled
 # gracefully (buttons go to the Book page, email lines are hidden).
 CONFIG = {
-    "domain": None,            # e.g. "ashleyesli.com"  (used for sitemap and share links)
+    "domain": "ashleyesli.com",  # e.g. "ashleyesli.com"  (used for sitemap and share links)
     "email": None,             # e.g. "hello@ashleyesli.com"
     "booking_url": None,       # your Practice Better booking page link
     "instagram": None,         # e.g. "theholisticglow"  (without the @)
@@ -34,12 +34,23 @@ def esc(s): return html.escape(s, quote=True)
 def book_href(pre):
     return CONFIG["booking_url"] or f"{pre}book.html"
 
+def clean_url(path):
+    """The address Cloudflare Pages serves a page at: no .html, and / for the home page."""
+    p = "" if path == "index.html" else path[:-5] if path.endswith(".html") else path
+    return f"https://{CONFIG['domain']}/{p}"
+
 def layout(path, title, desc, body, pre=""):
     cur = os.path.basename(path)
     if path.startswith("journal/"): cur = "journal.html"
     links = "".join(
         f'<a href="{pre}{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
-    canon = f'<link rel="canonical" href="https://{CONFIG["domain"]}/{path}">' if CONFIG["domain"] else ""
+    canon = f'<link rel="canonical" href="{clean_url(path)}">' if CONFIG["domain"] and path != "404.html" else ""
+    site = f"https://{CONFIG['domain']}" if CONFIG["domain"] else ""
+    url = clean_url(path) if site else ""
+    social = (f'<meta property="og:url" content="{url}"><meta property="og:image" content="{site}/img/share.jpg">'
+              '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+              '<meta property="og:image:alt" content="Ashley Esli, nutrition and holistic skin care for women">'
+              '<meta name="twitter:card" content="summary_large_image">') if site else ""
     full = "Ashley Esli · Nutrition for skin, gut and fertility" if path == "index.html" else f"{title} · Ashley Esli"
     ig = f'<a href="https://instagram.com/{CONFIG["instagram"]}">Instagram</a>' if CONFIG["instagram"] else ""
     mail = f'<a href="mailto:{CONFIG["email"]}">{CONFIG["email"]}</a>' if CONFIG["email"] else ""
@@ -47,16 +58,17 @@ def layout(path, title, desc, body, pre=""):
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website">
+<meta property="og:title" content="{esc(full)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="{'article' if path.startswith('journal/') else 'website'}">
+<meta property="og:site_name" content="Ashley Esli · The Holistic Glow"><meta property="og:locale" content="en_GB">
+{social}
 {canon}
 <link rel="icon" href="{pre}img/favicon.png"><link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<link rel="preload" href="{pre}fonts/dm-sans-latin-b9df62.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{pre}fonts/gilda-display-latin-1d175d.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}css/site.css">
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="{pre}index.html" aria-label="Ashley Esli, home"><img src="{pre}img/sage-mark.png" alt=""><b>Ashley Esli</b></a>
+<a class="brand" href="{pre}index.html" aria-label="Ashley Esli, home"><img src="{pre}img/sage-mark-sm.webp" alt="" width="44" height="44"><b>Ashley Esli</b></a>
 <nav class="links" aria-label="Main">{links}</nav>
 <a class="btn" href="{book_href(pre)}">Book a free call</a>
 </div></header>
@@ -87,7 +99,7 @@ P = CONFIG["prices"]
 # ---------------------------------------------------------------- shared blocks
 def close_cta(h="Let's find out what your body is asking for"):
     return f"""<section class="band close"><div class="wrap">
-<img src="{{P}}img/sage-mark.png" alt="">
+<img src="{{P}}img/sage-mark.webp" alt="">
 <h2>{h}</h2>
 <p>Book a free 15-minute discovery call. No preparation needed, just bring your questions.</p>
 <a class="btn light" href="{{BOOK}}">Choose a time</a>
@@ -122,7 +134,7 @@ def area_card(a, link=True):
     lis = "".join(f"<li>{x}</li>" for x in a["notice"])
     tags = "".join(f"<span>{x}</span>" for x in a["tags"])
     more = f'<a class="btn ghost" href="{{P}}{a["slug"]}.html">Read more about {a["name"].split()[0].lower()}</a>' if link else ""
-    return f"""<article class="area"><div class="cap" style="background:{a['col']}"><span><img src="{{P}}img/{a['mark']}-mark.png" alt=""></span><div><h3>{a['name']}</h3><small>{a['sub']}</small></div></div>
+    return f"""<article class="area"><div class="cap" style="background:{a['col']}"><span><img src="{{P}}img/{a['mark']}-mark.webp" alt=""></span><div><h3>{a['name']}</h3><small>{a['sub']}</small></div></div>
 <div class="body">
 <div><h4>You might be noticing</h4><ul>{lis}</ul></div>
 <div><h4>What we look at</h4><div class="tags">{tags}</div></div>
@@ -157,7 +169,7 @@ POSTS = [
 def post_cards():
     out = []
     for p in POSTS:
-        ph = f'<div class="ph"><img src="{{P}}img/{p["img"]}" alt="" loading="lazy"></div>' if p["img"] else f'<div class="ph mk"><img src="{{P}}img/{p["mark"]}-mark.png" alt="" loading="lazy"></div>'
+        ph = f'<div class="ph"><img src="{{P}}img/{p["img"]}" alt="" loading="lazy"></div>' if p["img"] else f'<div class="ph mk"><img src="{{P}}img/{p["mark"]}-mark.webp" alt="" loading="lazy"></div>'
         out.append(f'<a class="post" href="{{P}}journal/{p["slug"]}.html">{ph}<small>{p["tag"]}</small><h3>{p["title"]}</h3><p>{p["blurb"]}</p></a>')
     return '<div class="posts">' + "".join(out) + "</div>"
 
@@ -182,7 +194,7 @@ write("index.html", "Home", "Ashley Esli is a nutritionist and holistic esthetic
 <div><b>Online</b>Video consultations across the UK</div>
 </div>
 </div>
-<div class="archwrap"><div class="arch"><img src="{{P}}img/portrait.jpg" alt="Ashley Esli in her studio" fetchpriority="high"></div><div class="seal"><img src="{{P}}img/sage-logo.png" alt="The Holistic Glow"></div></div>
+<div class="archwrap"><div class="arch"><img src="{{P}}img/portrait.jpg" alt="Ashley Esli in her studio" fetchpriority="high"></div><div class="seal"><img src="{{P}}img/sage-logo.webp" alt="The Holistic Glow"></div></div>
 </div></section>
 
 <section class="band promise"><div class="wrap">
@@ -297,7 +309,7 @@ for a in AREAS:
     flags = "".join(f"<li>{x}</li>" for x in d["flags"])
     rel = [p for p in POSTS if p["tag"].lower() in (a["slug"],)] or POSTS[:1]
     write(f"{a['slug']}.html", a["name"], d["lead"], f"""
-{pagehead(a['name'], d['h1'], d['lead'], f'<div class="mark"><img src="{{P}}img/{a["mark"]}-mark.png" alt=""></div>')}
+{pagehead(a['name'], d['h1'], d['lead'], f'<div class="mark"><img src="{{P}}img/{a["mark"]}-mark.webp" alt=""></div>')}
 <section class="band"><div class="wrap split">
 <div><h2 style="margin-bottom:18px">Is this you?</h2><ul class="dots">{''.join(f'<li>{x}</li>' for x in a['notice'])}</ul>
 <p class="muted">If any of these sound familiar, you're not alone. These are some of the most common reasons women get in touch.</p></div>
@@ -338,13 +350,13 @@ write("work-with-me.html", "Work with me", "Online nutrition consultations and a
 # ---------------------------------------------------------------- SHELF
 write("shelf.html", "Ashley's shelf", "The kitchen staples, skin rituals, teas and supplements Ashley Esli recommends most often.", f"""
 {pagehead("Ashley's shelf", "Ashley's shelf", "The things I recommend most often, chosen with care. Nothing here is a cure: these are simple tools that make good habits easier.",
- '<div class="mark"><img src="{P}img/calendula-mark.png" alt=""></div>')}
+ '<div class="mark"><img src="{P}img/calendula-mark.webp" alt=""></div>')}
 <section class="band shelf"><div class="wrap">
 <div class="picks">
-<div class="pick"><img src="{{P}}img/basil-mark.png" alt=""><h3>Kitchen staples</h3><ul><li>Ground flaxseed</li><li>Extra virgin olive oil</li><li>Tinned oily fish</li><li>Frozen berries</li><li>Mixed beans and lentils</li></ul></div>
-<div class="pick"><img src="{{P}}img/calendula-mark.png" alt=""><h3>Skin rituals</h3><ul><li>A gentle cream cleanser</li><li>Gua sha stone</li><li>Mineral SPF for daily use</li><li>Barrier-repair moisturiser</li><li>Soft cotton face cloths</li></ul></div>
-<div class="pick"><img src="{{P}}img/mint-mark.png" alt=""><h3>Calming teas</h3><ul><li>Peppermint after meals</li><li>Fennel and ginger</li><li>Chamomile before bed</li><li>Spearmint</li><li>Rooibos</li></ul></div>
-<div class="pick"><img src="{{P}}img/vitex-mark.png" alt=""><h3>Supplements</h3><ul><li>Practitioner-grade brands only</li><li>Recommended after a consultation</li><li>Checked against your medication</li><li>Ordered through a trusted dispensary</li></ul><a href="{{P}}work-with-me.html">Book a consultation</a></div>
+<div class="pick"><img src="{{P}}img/basil-mark.webp" alt=""><h3>Kitchen staples</h3><ul><li>Ground flaxseed</li><li>Extra virgin olive oil</li><li>Tinned oily fish</li><li>Frozen berries</li><li>Mixed beans and lentils</li></ul></div>
+<div class="pick"><img src="{{P}}img/calendula-mark.webp" alt=""><h3>Skin rituals</h3><ul><li>A gentle cream cleanser</li><li>Gua sha stone</li><li>Mineral SPF for daily use</li><li>Barrier-repair moisturiser</li><li>Soft cotton face cloths</li></ul></div>
+<div class="pick"><img src="{{P}}img/mint-mark.webp" alt=""><h3>Calming teas</h3><ul><li>Peppermint after meals</li><li>Fennel and ginger</li><li>Chamomile before bed</li><li>Spearmint</li><li>Rooibos</li></ul></div>
+<div class="pick"><img src="{{P}}img/vitex-mark.webp" alt=""><h3>Supplements</h3><ul><li>Practitioner-grade brands only</li><li>Recommended after a consultation</li><li>Checked against your medication</li><li>Ordered through a trusted dispensary</li></ul><a href="{{P}}work-with-me.html">Book a consultation</a></div>
 </div>
 <p class="disc">Some links may earn me a small commission at no extra cost to you. I only recommend what I use or trust. Supplements are never a substitute for a varied diet, and I only suggest them after reviewing your health and medication.</p>
 </div></section>
@@ -363,7 +375,7 @@ FAQ = [
  ("What if I need to cancel?", "Please give 48 hours' notice to move or cancel an appointment. Later cancellations may be charged in full. See the terms for details."),
 ]
 write("faq.html", "FAQ", "Answers to common questions about working with Ashley Esli: online sessions, testing, medication, privacy and cancellations.", f"""
-{pagehead("FAQ", "Questions", "If yours isn't here, ask on your free call.", '<div class="mark"><img src="{P}img/red-clover-mark.png" alt=""></div>')}
+{pagehead("FAQ", "Questions", "If yours isn't here, ask on your free call.", '<div class="mark"><img src="{P}img/red-clover-mark.webp" alt=""></div>')}
 <section class="band faq"><div class="wrap" style="display:block;max-width:820px">
 {''.join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FAQ))}
 </div></section>
@@ -389,7 +401,7 @@ write("book.html", "Book a free call", "Book a free 15-minute discovery call wit
 
 # ---------------------------------------------------------------- JOURNAL
 write("journal.html", "Journal", "Articles on nutrition for women's skin, gut and hormone health from Ashley Esli.", f"""
-{pagehead("Journal", "The journal", "Plain-language articles on food, skin, digestion and hormones. For education, not a replacement for personal advice.", '<div class="mark"><img src="{P}img/mint-mark.png" alt=""></div>')}
+{pagehead("Journal", "The journal", "Plain-language articles on food, skin, digestion and hormones. For education, not a replacement for personal advice.", '<div class="mark"><img src="{P}img/mint-mark.webp" alt=""></div>')}
 <section class="band"><div class="wrap">{post_cards()}</div></section>
 {GUIDE}
 """)
@@ -459,7 +471,7 @@ REFS = {
 "gut-and-skin": "This article is general education. The research on the gut-skin axis is still developing.",
 }
 for p in POSTS:
-    hero = f'<div class="art-hero"><img src="{{P}}img/{p["img"]}" alt=""></div>' if p["img"] else f'<div class="art-hero mk"><img src="{{P}}img/{p["mark"]}-mark.png" alt=""></div>'
+    hero = f'<div class="art-hero"><img src="{{P}}img/{p["img"]}" alt=""></div>' if p["img"] else f'<div class="art-hero mk"><img src="{{P}}img/{p["mark"]}-mark.webp" alt=""></div>'
     write(f"journal/{p['slug']}.html", p["title"], p["blurb"], f"""
 <section class="band"><div class="wrap">
 <div class="prose"><p class="crumb muted" style="font-size:14px"><a href="{{P}}journal.html">Journal</a> / {p['tag']}</p>
@@ -519,16 +531,17 @@ write("terms.html", "Terms and cancellations", "Terms of service, cancellation p
 
 # ---------------------------------------------------------------- 404, sitemap, assets
 write("404.html", "Page not found", "This page could not be found.", """
-<section class="band center"><div class="wrap"><img src="{P}img/sage-mark.png" alt="" style="width:110px;margin:0 auto 18px"><h1 style="margin-bottom:14px">This page has wandered off</h1><p class="lead" style="margin:0 auto 24px">Let's get you back on the path.</p><a class="btn" href="{P}index.html">Go to the home page</a></div></section>
+<section class="band center"><div class="wrap"><img src="{P}img/sage-mark.webp" alt="" style="width:110px;margin:0 auto 18px"><h1 style="margin-bottom:14px">This page has wandered off</h1><p class="lead" style="margin:0 auto 24px">Let's get you back on the path.</p><a class="btn" href="{P}index.html">Go to the home page</a></div></section>
 """)
 if CONFIG["domain"]:
-    urls = "".join(f"<url><loc>https://{CONFIG['domain']}/{p if p != 'index.html' else ''}</loc></url>" for p in PAGES if p != "404.html")
+    urls = "".join(f"<url><loc>{clean_url(p)}</loc></url>" for p in PAGES if p != "404.html")
     open(os.path.join(OUT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: https://{CONFIG['domain']}/sitemap.xml\n")
 else:
     open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
 
-css = open(os.path.join(ROOT, "src/base.css")).read() + open(os.path.join(ROOT, "src/extra.css")).read()
+open(os.path.join(OUT, "_headers"), "w").write(open(os.path.join(ROOT, "src/_headers")).read())
+css = open(os.path.join(ROOT, "src/fonts.css")).read() + open(os.path.join(ROOT, "src/base.css")).read() + open(os.path.join(ROOT, "src/extra.css")).read()
 open(os.path.join(OUT, "css/site.css"), "w").write(css)
 newsletter = CONFIG["newsletter_url"] or ""
 open(os.path.join(OUT, "js/site.js"), "w").write("""{
