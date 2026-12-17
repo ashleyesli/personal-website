@@ -1,0 +1,10 @@
+// Tells Cloudflare how to serve this site: plain files from the out/ folder, no code.
+{
+  "name": "personal-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
